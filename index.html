@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>情緒探索器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .legend {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 16px 24px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .legend-badge {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 11px;
+            color: white;
+        }
+
+        .legend-badge.level-1 { background: #1a1a1a; }
+        .legend-badge.level-2 { background: #2563eb; }
+        .legend-badge.level-3 { background: #059669; }
+
+        .emotion-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* 核心情感卡片 */
+        .core-emotion {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .core-emotion:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+
+        .emotion-header {
+            padding: 20px 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            user-select: none;
+            transition: background 0.2s;
+            border-left: 6px solid transparent;
+        }
+
+        .emotion-header:hover {
+            background: #fafafa;
+        }
+
+        .emotion-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .emotion-info {
+            flex: 1;
+        }
+
+        .emotion-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+
+        .emotion-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .level-badge {
+            background: #1a1a1a;
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .emotion-preview {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .arrow {
+            font-size: 20px;
+            color: #999;
+            transition: transform 0.3s;
+            flex-shrink: 0;
+        }
+
+        .core-emotion.active .arrow {
+            transform: rotate(90deg);
+        }
+
+        /* 核心情感說明區 */
+        .emotion-content {
+            display: none;
+            background: #f8f9fa;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .core-emotion.active .emotion-content {
+            display: block;
+        }
+
+        .emotion-description {
+            padding: 16px 24px;
+            border-left: 6px solid;
+        }
+
+        .desc-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .desc-text {
+            font-size: 14px;
+            color: #374151;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .desc-context {
+            font-size: 13px;
+            color: #6b7280;
+            font-style: italic;
+            line-height: 1.5;
+        }
+
+        /* 子類列表 */
+        .sub-list {
+            padding: 0;
+            list-style: none;
+        }
+
+        .sub-item {
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .sub-header {
+            padding: 16px 24px 16px 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            user-select: none;
+            transition: background 0.2s;
+            background: white;
+        }
+
+        .sub-header:hover {
+            background: #f9fafb;
+        }
+
+        .sub-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 10px;
+            color: white;
+            background: #2563eb;
+            flex-shrink: 0;
+        }
+
+        .sub-info {
+            flex: 1;
+        }
+
+        .sub-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .sub-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2563eb;
+        }
+
+        .sub-level-badge {
+            background: #2563eb;
+            color: white;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        .sub-preview {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .sub-arrow {
+            font-size: 16px;
+            color: #9ca3af;
+            transition: transform 0.3s;
+            flex-shrink: 0;
+        }
+
+        .sub-item.active .sub-arrow {
+            transform: rotate(90deg);
+        }
+
+        /* 子類說明區 */
+        .sub-content {
+            display: none;
+            background: #eff6ff;
+        }
+
+        .sub-item.active .sub-content {
+            display: block;
+        }
+
+        .sub-description {
+            padding: 12px 24px 12px 56px;
+            border-left: 4px solid #2563eb;
+        }
+
+        /* 具體感受列表 */
+        .detail-list {
+            padding: 8px 0;
+            background: white;
+        }
+
+        .detail-item {
+            padding: 14px 24px 14px 72px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 4px solid transparent;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .detail-item:hover {
+            background: #f0fdf4;
+            border-left-color: #059669;
+        }
+
+        .detail-item.selected {
+            background: #ecfdf5;
+            border-left-color: #059669;
+        }
+
+        .detail-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 9px;
+            color: white;
+            background: #059669;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .detail-content {
+            flex: 1;
+        }
+
+        .detail-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .detail-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #059669;
+        }
+
+        .detail-level-badge {
+            background: #059669;
+            color: white;
+            font-size: 8px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        .detail-desc {
+            font-size: 13px;
+            color: #374151;
+            line-height: 1.5;
+            margin-bottom: 4px;
+        }
+
+        .detail-context {
+            font-size: 12px;
+            color: #6b7280;
+            line-height: 1.4;
+            font-style: italic;
+        }
+
+        /* 選擇顯示區 */
+        .selected-display {
+            position: sticky;
+            bottom: 20px;
+            background: white;
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-top: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .selected-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .selected-value {
+            font-size: 16px;
+            color: #1a1a1a;
+            font-weight: 600;
+            min-height: 24px;
+        }
+
+        .selected-value.empty {
+            color: #9ca3af;
+            font-weight: 400;
+        }
+
+        .selected-path {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .path-item {
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .path-item.level-1 {
+            background: #f3f4f6;
+            color: #1a1a1a;
+        }
+
+        .path-item.level-2 {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .path-item.level-3 {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .path-arrow {
+            color: #d1d5db;
+            font-size: 14px;
+        }
+
+        /* 顏色主題 */
+        .core-emotion.emotion-peace .emotion-icon { background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%); }
+        .core-emotion.emotion-peace .emotion-header { border-left-color: #8b5cf6; }
+        .core-emotion.emotion-peace .emotion-description { border-left-color: #8b5cf6; background: #faf5ff; }
+
+        .core-emotion.emotion-joy .emotion-icon { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); }
+        .core-emotion.emotion-joy .emotion-header { border-left-color: #f59e0b; }
+        .core-emotion.emotion-joy .emotion-description { border-left-color: #f59e0b; background: #fffbeb; }
+
+        .core-emotion.emotion-fear .emotion-icon { background: linear-gradient(135deg, #9ca3af 0%, #6b7280 100%); }
+        .core-emotion.emotion-fear .emotion-header { border-left-color: #6b7280; }
+        .core-emotion.emotion-fear .emotion-description { border-left-color: #6b7280; background: #f9fafb; }
+
+        .core-emotion.emotion-sad .emotion-icon { background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%); }
+        .core-emotion.emotion-sad .emotion-header { border-left-color: #3b82f6; }
+        .core-emotion.emotion-sad .emotion-description { border-left-color: #3b82f6; background: #eff6ff; }
+
+        .core-emotion.emotion-anger .emotion-icon { background: linear-gradient(135deg, #f87171 0%, #ef4444 100%); }
+        .core-emotion.emotion-anger .emotion-header { border-left-color: #ef4444; }
+        .core-emotion.emotion-anger .emotion-description { border-left-color: #ef4444; background: #fef2f2; }
+
+        .core-emotion.emotion-power .emotion-icon { background: linear-gradient(135deg, #34d399 0%, #10b981 100%); }
+        .core-emotion.emotion-power .emotion-header { border-left-color: #10b981; }
+        .core-emotion.emotion-power .emotion-description { border-left-color: #10b981; background: #f0fdf4; }
+
+        /* 響應式設計 */
+        @media (max-width: 640px) {
+            body {
+                padding: 12px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .legend {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .emotion-header {
+                padding: 16px 16px;
+            }
+
+            .emotion-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+
+            .emotion-name {
+                font-size: 18px;
+            }
+
+            .detail-item {
+                padding-left: 56px;
+            }
+        }
+
+        /* 動畫效果 */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .emotion-content,
+        .sub-content {
+            animation: fadeIn 0.3s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>情緒探索器</h1>
+            <div class="subtitle">深入了解你的情緒世界</div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-badge level-1">1</div>
+                <span>核心情感（6種）</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-badge level-2">2</div>
+                <span>子類情感（36種）</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-badge level-3">3</div>
+                <span>具體感受（72種）</span>
+            </div>
+        </div>
+        
+        <ul class="emotion-list" id="emotionList"></ul>
+        
+        <div class="selected-display">
+            <div class="selected-label">當前選擇</div>
+            <div class="selected-value empty" id="selectedEmotion">點擊任一具體感受進行選擇</div>
+            <div class="selected-path" id="selectedPath"></div>
+        </div>
+    </div>
+
+    <script>
+        const emotionData = [
+            {
+                "核心情感": "平和",
+                "圖示": "🕊️",
+                "說明": "內心安定、平穩的狀態，不受外界干擾",
+                "情境": "例如：冥想後的寧靜、解決問題後的釋然、專注工作時的沉浸",
+                "子類": [
+                    {
+                        "名稱": "在乎",
+                        "說明": "重視某人某事，願意投注關注與心力",
+                        "情境": "例如：記掛遠方親友、珍視重要關係",
+                        "具體感受": [
+                            {"名稱": "思念", "說明": "對不在身邊的人事物產生想念", "情境": "想起許久未見的朋友、回憶過往美好時光"},
+                            {"名稱": "珍惜", "說明": "深刻體會到某事物的可貴", "情境": "意識到當下的幸福、感恩擁有的一切"}
+                        ]
+                    },
+                    {
+                        "名稱": "安心",
+                        "說明": "心中踏實無憂，沒有掛慮",
+                        "情境": "例如：確認家人平安、問題獲得解決",
+                        "具體感受": [
+                            {"名稱": "放心", "說明": "不再擔心某件事情", "情境": "孩子安全到家、考試順利結束"},
+                            {"名稱": "釋懷", "說明": "放下心中的執念或遺憾", "情境": "原諒過去的自己、接受無法改變的事實"}
+                        ]
+                    },
+                    {
+                        "名稱": "平靜",
+                        "說明": "情緒穩定平和，內心無波瀾",
+                        "情境": "例如：清晨散步時、閱讀喜歡的書籍",
+                        "具體感受": [
+                            {"名稱": "踏實", "說明": "感到穩定、有根基", "情境": "完成一天的工作、存款逐漸增加"},
+                            {"名稱": "坦然", "說明": "心胸開闊，不迴避不逃避", "情境": "接受批評與建議、面對挑戰不畏懼"}
+                        ]
+                    },
+                    {
+                        "名稱": "清晰",
+                        "說明": "思緒清楚明確，知道方向",
+                        "情境": "例如：找到問題解決方案、確立人生目標",
+                        "具體感受": [
+                            {"名稱": "專注", "說明": "注意力高度集中在某件事上", "情境": "沉浸在創作中、全神貫注學習新技能"},
+                            {"名稱": "堅定", "說明": "意志明確不動搖", "情境": "確信自己的選擇、不被他人意見左右"}
+                        ]
+                    },
+                    {
+                        "名稱": "滿意",
+                        "說明": "對結果或現狀感到認可",
+                        "情境": "例如：作品完成後、看到進步成果",
+                        "具體感受": [
+                            {"名稱": "欣賞", "說明": "認同並喜愛某事物的美好", "情境": "觀賞精彩表演、品味美好事物"},
+                            {"名稱": "佩服", "說明": "由衷認可他人的優點或成就", "情境": "見到他人的專業表現、學習榜樣的精神"}
+                        ]
+                    },
+                    {
+                        "名稱": "滿足",
+                        "說明": "內心充盈，不覺匱乏",
+                        "情境": "例如：達成目標後、享受當下生活",
+                        "具體感受": [
+                            {"名稱": "充實", "說明": "生活或心靈感到豐富飽滿", "情境": "學到新知識、完成有意義的事"},
+                            {"名稱": "治癒", "說明": "心靈得到撫慰與修復", "情境": "被溫暖對待、在大自然中放鬆"}
+                        ]
+                    }
+                ]
+            },
+            {
+                "核心情感": "快樂",
+                "圖示": "😊",
+                "說明": "愉悅積極的情緒體驗，心情舒暢",
+                "情境": "例如：與朋友相聚、收到好消息、做喜歡的事",
+                "子類": [
+                    {
+                        "名稱": "吸引",
+                        "說明": "被某事物深深吸引，產生興趣",
+                        "情境": "例如：遇見欣賞的人、發現有趣的事物",
+                        "具體感受": [
+                            {"名稱": "動容", "說明": "被觸動而產生情感共鳴", "情境": "聽到感人故事、看見真摯的情感表達"},
+                            {"名稱": "著迷", "說明": "深深被吸引無法自拔", "情境": "沉浸在興趣中、被某人某事吸引"}
+                        ]
+                    },
+                    {
+                        "名稱": "幸福",
+                        "說明": "深層的快樂與滿足感",
+                        "情境": "例如：家人團聚、被愛包圍",
+                        "具體感受": [
+                            {"名稱": "溫馨", "說明": "溫暖而和諧的氛圍", "情境": "家庭聚餐、與摯友相處"},
+                            {"名稱": "甜蜜", "說明": "幸福而美好的感受", "情境": "收到關心的訊息、被在乎的感覺"}
+                        ]
+                    },
+                    {
+                        "名稱": "感動",
+                        "說明": "心靈被觸動而產生的情感",
+                        "情境": "例如：收到意外的關心、看見善意行為",
+                        "具體感受": [
+                            {"名稱": "安慰", "說明": "在困難時得到撫慰", "情境": "被理解與支持、感受到關懷"},
+                            {"名稱": "感激", "說明": "對他人的幫助心存感謝", "情境": "得到援助、被無私對待"}
+                        ]
+                    },
+                    {
+                        "名稱": "欣慰",
+                        "說明": "因好的結果而感到安慰與喜悅",
+                        "情境": "例如：見到他人成長、努力有了成果",
+                        "具體感受": [
+                            {"名稱": "慶幸", "說明": "為好的結果感到高興", "情境": "避開危險、做出正確決定"},
+                            {"名稱": "開懷", "說明": "心情舒暢愉快", "情境": "聽到好笑的事、壓力釋放後"}
+                        ]
+                    },
+                    {
+                        "名稱": "溫暖",
+                        "說明": "心中感到暖意與舒適",
+                        "情境": "例如：被關心照顧、感受到善意",
+                        "具體感受": [
+                            {"名稱": "舒服", "說明": "身心愉悅放鬆", "情境": "在舒適環境中、做喜歡的事"},
+                            {"名稱": "親切", "說明": "感受到友善與和善", "情境": "遇到友好的人、被溫柔對待"}
+                        ]
+                    },
+                    {
+                        "名稱": "輕鬆",
+                        "說明": "沒有壓力與負擔的狀態",
+                        "情境": "例如：壓力解除、可以休息放鬆",
+                        "具體感受": [
+                            {"名稱": "自在", "說明": "隨心所欲不受拘束", "情境": "做自己、不需要偽裝"},
+                            {"名稱": "得意", "說明": "對成果感到滿意驕傲", "情境": "完成困難任務、展現能力"}
+                        ]
+                    }
+                ]
+            },
+            {
+                "核心情感": "恐懼",
+                "圖示": "😰",
+                "說明": "面對威脅或不確定時的緊張不安",
+                "情境": "例如：遇到危險、面對未知、擔心失去",
+                "子類": [
+                    {
+                        "名稱": "可怕",
+                        "說明": "感到強烈的害怕與恐懼",
+                        "情境": "例如：遇到危險情況、聽聞可怕消息",
+                        "具體感受": [
+                            {"名稱": "心寒", "說明": "因冷酷或殘忍而感到害怕", "情境": "見到冷漠行為、感受到背叛"},
+                            {"名稱": "驚嚇", "說明": "突然受到驚嚇", "情境": "遇到突發狀況、聽到巨響"}
+                        ]
+                    },
+                    {
+                        "名稱": "擔憂",
+                        "說明": "為未來可能發生的事感到憂慮",
+                        "情境": "例如：擔心考試結果、掛念他人安危",
+                        "具體感受": [
+                            {"名稱": "膽怯", "說明": "缺乏勇氣不敢行動", "情境": "面對挑戰退縮、害怕失敗"},
+                            {"名稱": "猶豫", "說明": "拿不定主意難以決定", "情境": "面臨選擇、不確定該怎麼做"}
+                        ]
+                    },
+                    {
+                        "名稱": "無助",
+                        "說明": "感到無能為力無法掌控",
+                        "情境": "例如：面對困境無計可施、需要幫助卻求助無門",
+                        "具體感受": [
+                            {"名稱": "失控", "說明": "無法掌控局面或自己", "情境": "情緒崩潰、局面失序"},
+                            {"名稱": "窒息", "說明": "感到壓迫難以呼吸", "情境": "壓力過大、被困住的感覺"}
+                        ]
+                    },
+                    {
+                        "名稱": "焦慮",
+                        "說明": "持續的緊張與不安感",
+                        "情境": "例如：等待重要結果、面對截止日期",
+                        "具體感受": [
+                            {"名稱": "慌張", "說明": "緊張忙亂手足無措", "情境": "突發狀況、時間緊迫"},
+                            {"名稱": "不安", "說明": "心神不寧無法平靜", "情境": "預感不好的事、等待未知結果"}
+                        ]
+                    },
+                    {
+                        "名稱": "緊張",
+                        "說明": "精神繃緊無法放鬆",
+                        "情境": "例如：面對重要場合、被關注時",
+                        "具體感受": [
+                            {"名稱": "尷尬", "說明": "處境不自然感到侷促", "情境": "說錯話、場面冷場"},
+                            {"名稱": "害羞", "說明": "在他人面前感到侷促不安", "情境": "被注視、成為焦點"}
+                        ]
+                    },
+                    {
+                        "名稱": "迷惘",
+                        "說明": "不知道方向感到迷失",
+                        "情境": "例如：不知如何選擇、找不到目標",
+                        "具體感受": [
+                            {"名稱": "混亂", "說明": "思緒紊亂無法理清", "情境": "資訊過載、無法思考"},
+                            {"名稱": "困惑", "說明": "無法理解感到疑惑", "情境": "不明白狀況、得到矛盾訊息"}
+                        ]
+                    }
+                ]
+            },
+            {
+                "核心情感": "悲哀",
+                "圖示": "😢",
+                "說明": "因失去、失望而產生的痛苦情緒",
+                "情境": "例如：失去重要的人事物、期望落空、感到遺憾",
+                "子類": [
+                    {
+                        "名稱": "寂寞",
+                        "說明": "缺乏陪伴與連結的孤單感",
+                        "情境": "例如：獨自一人、缺少理解",
+                        "具體感受": [
+                            {"名稱": "空虛", "說明": "內心感到空洞匱乏", "情境": "失去目標、生活失去意義"},
+                            {"名稱": "孤獨", "說明": "感到孤單無人理解", "情境": "被孤立、沒有知心人"}
+                        ]
+                    },
+                    {
+                        "名稱": "後悔",
+                        "說明": "為過去的行為感到懊悔",
+                        "情境": "例如：做錯決定、傷害他人",
+                        "具體感受": [
+                            {"名稱": "內疚", "說明": "對自己的過錯感到愧疚", "情境": "做了對不起的事、未能履行責任"},
+                            {"名稱": "慚愧", "說明": "因不當行為感到羞恥", "情境": "表現不佳、讓人失望"}
+                        ]
+                    },
+                    {
+                        "名稱": "悲傷",
+                        "說明": "深刻的痛苦與哀傷",
+                        "情境": "例如：失去摯愛、重大挫折",
+                        "具體感受": [
+                            {"名稱": "絕望", "說明": "完全失去希望", "情境": "看不到出路、一再失敗"},
+                            {"名稱": "心碎", "說明": "極度傷心痛苦", "情境": "被深深傷害、失去珍視的事物"}
+                        ]
+                    },
+                    {
+                        "名稱": "感慨",
+                        "說明": "因落差而產生的遺憾與嘆息",
+                        "情境": "例如：事與願違、機會錯失",
+                        "具體感受": [
+                            {"名稱": "失望", "說明": "期望落空感到沮喪", "情境": "結果不如預期、被辜負"},
+                            {"名稱": "可惜", "說明": "為錯過或損失感到遺憾", "情境": "錯過機會、未能把握"}
+                        ]
+                    },
+                    {
+                        "名稱": "沮喪",
+                        "說明": "情緒低落提不起勁",
+                        "情境": "例如：遭遇挫折、事情不順",
+                        "具體感受": [
+                            {"名稱": "洩氣", "說明": "失去動力與熱情", "情境": "努力未獲回報、一再碰壁"},
+                            {"名稱": "灰心", "說明": "對未來感到悲觀", "情境": "看不到希望、失去信心"}
+                        ]
+                    },
+                    {
+                        "名稱": "疲累",
+                        "說明": "身心俱疲感到勞累",
+                        "情境": "例如：長期壓力、過度付出",
+                        "具體感受": [
+                            {"名稱": "無力", "說明": "沒有力氣與精神", "情境": "精疲力竭、無法再撐"},
+                            {"名稱": "沉重", "說明": "心理負擔很大", "情境": "責任壓力大、承受太多"}
+                        ]
+                    }
+                ]
+            },
+            {
+                "核心情感": "憤怒",
+                "圖示": "😠",
+                "說明": "因不公、傷害而產生的激烈情緒",
+                "情境": "例如：被不公對待、受到傷害、感到不滿",
+                "子類": [
+                    {
+                        "名稱": "受傷",
+                        "說明": "被傷害而感到痛苦",
+                        "情境": "例如：被誤解、被冤枉",
+                        "具體感受": [
+                            {"名稱": "難堪", "說明": "處境尷尬難受", "情境": "當眾出糗、被羞辱"},
+                            {"名稱": "委屈", "說明": "受冤屈而心中不平", "情境": "被冤枉、付出未被看見"}
+                        ]
+                    },
+                    {
+                        "名稱": "忌妒",
+                        "說明": "因他人擁有而產生的不滿",
+                        "情境": "例如：看到他人成功、被比較時",
+                        "具體感受": [
+                            {"名稱": "鄙視", "說明": "看不起某人某事", "情境": "見到不齒行為、對低劣事物"},
+                            {"名稱": "反感", "說明": "對某事物感到排斥", "情境": "遇到討厭的行為、不認同的做法"}
+                        ]
+                    },
+                    {
+                        "名稱": "憎恨",
+                        "說明": "強烈的厭惡與憤恨",
+                        "情境": "例如：被背叛、深受傷害",
+                        "具體感受": [
+                            {"名稱": "怨恨", "說明": "心中積累的恨意", "情境": "被傷害後、長期不公對待"},
+                            {"名稱": "痛恨", "說明": "極度憎恨厭惡", "情境": "對不義之事、對傷害自己的人"}
+                        ]
+                    },
+                    {
+                        "名稱": "挫敗",
+                        "說明": "因失敗而產生的憤怒",
+                        "情境": "例如：努力未果、屢遭挫折",
+                        "具體感受": [
+                            {"名稱": "不忿", "說明": "心中不服氣", "情境": "結果不公平、被不當對待"},
+                            {"名稱": "氣餒", "說明": "因挫折而氣餒", "情境": "一再失敗、看不到進步"}
+                        ]
+                    },
+                    {
+                        "名稱": "煩躁",
+                        "說明": "心情煩悶易怒",
+                        "情境": "例如：事情不順、被打擾",
+                        "具體感受": [
+                            {"名稱": "氣憤", "說明": "因不滿而生氣", "情境": "遭遇不公、被激怒"},
+                            {"名稱": "不滿", "說明": "對現狀感到不滿意", "情境": "期望未達成、狀況不理想"}
+                        ]
+                    },
+                    {
+                        "名稱": "討厭",
+                        "說明": "對某事物感到厭惡",
+                        "情境": "例如：遇到令人不悅的事物、被迫做不喜歡的事",
+                        "具體感受": [
+                            {"名稱": "厭惡", "說明": "強烈的反感與排斥", "情境": "見到噁心的事物、遇到虛偽行為"},
+                            {"名稱": "嫌棄", "說明": "不喜歡而排斥", "情境": "對品質不滿、看不上某事物"}
+                        ]
+                    }
+                ]
+            },
+            {
+                "核心情感": "有力量",
+                "圖示": "💪",
+                "說明": "充滿活力、自信與動力的狀態",
+                "情境": "例如：達成目標、獲得肯定、充滿希望",
+                "子類": [
+                    {
+                        "名稱": "好奇",
+                        "說明": "對新事物充滿興趣與探索欲",
+                        "情境": "例如：發現新事物、想要學習",
+                        "具體感受": [
+                            {"名稱": "期待", "說明": "對未來充滿期盼", "情境": "即將發生好事、計畫令人興奮的事"},
+                            {"名稱": "渴望", "說明": "強烈想要得到某事物", "情境": "追求目標、嚮往某種生活"}
+                        ]
+                    },
+                    {
+                        "名稱": "敬佩",
+                        "說明": "對優秀特質產生的尊敬",
+                        "情境": "例如：見到榜樣、欣賞他人成就",
+                        "具體感受": [
+                            {"名稱": "崇敬", "說明": "尊敬並仰慕", "情境": "見到偉大成就、遇到值得學習的人"},
+                            {"名稱": "仰慕", "說明": "敬仰並嚮往", "情境": "欣賞他人特質、想成為那樣的人"}
+                        ]
+                    },
+                    {
+                        "名稱": "自信",
+                        "說明": "相信自己的能力與價值",
+                        "情境": "例如：展現能力、獲得肯定",
+                        "具體感受": [
+                            {"名稱": "自豪", "說明": "對自己感到驕傲", "情境": "完成艱難任務、達成目標"},
+                            {"名稱": "光榮", "說明": "感到榮耀與驕傲", "情境": "獲得獎項、為團隊爭光"}
+                        ]
+                    },
+                    {
+                        "名稱": "興奮",
+                        "說明": "情緒高昂充滿活力",
+                        "情境": "例如：好事即將發生、參與刺激活動",
+                        "具體感受": [
+                            {"名稱": "雀躍", "說明": "非常高興躍躍欲試", "情境": "收到好消息、即將體驗新事物"},
+                            {"名稱": "振奮", "說明": "精神為之一振", "情境": "獲得鼓勵、看到希望"}
+                        ]
+                    },
+                    {
+                        "名稱": "舒暢",
+                        "說明": "心情暢快淋漓",
+                        "情境": "例如：壓力釋放、做想做的事",
+                        "具體感受": [
+                            {"名稱": "痛快", "說明": "暢快淋漓很過癮", "情境": "說出心裡話、做了想做的事"},
+                            {"名稱": "爽快", "說明": "直率暢快", "情境": "事情順利解決、得償所願"}
+                        ]
+                    },
+                    {
+                        "名稱": "驚喜",
+                        "說明": "意外的好事帶來的喜悅",
+                        "情境": "例如：收到意外禮物、超出預期的好結果",
+                        "具體感受": [
+                            {"名稱": "鼓舞", "說明": "受到激勵與鼓勵", "情境": "得到支持、看到正面回饋"},
+                            {"名稱": "激動", "說明": "情緒強烈波動", "情境": "夢想成真、重大突破"}
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        const emotionList = document.getElementById('emotionList');
+        const selectedEmotion = document.getElementById('selectedEmotion');
+        const selectedPath = document.getElementById('selectedPath');
+
+        let currentSelection = null;
+
+        function renderEmotions() {
+            const emotionClasses = ['emotion-peace', 'emotion-joy', 'emotion-fear', 'emotion-sad', 'emotion-anger', 'emotion-power'];
+            
+            emotionData.forEach((core, index) => {
+                const coreItem = document.createElement('li');
+                coreItem.className = `core-emotion ${emotionClasses[index]}`;
+                coreItem.innerHTML = `
+                    <div class="emotion-header">
+                        <div class="emotion-icon">${core.圖示}</div>
+                        <div class="emotion-info">
+                            <div class="emotion-title">
+                                <span class="emotion-name">${core.核心情感}</span>
+                                <span class="level-badge">Level 1</span>
+                            </div>
+                            <div class="emotion-preview">${core.說明}</div>
+                        </div>
+                        <span class="arrow">›</span>
+                    </div>
+                    <div class="emotion-content">
+                        <div class="emotion-description">
+                            <div class="desc-label">核心情感說明</div>
+                            <div class="desc-text">${core.說明}</div>
+                            <div class="desc-context">${core.情境}</div>
+                        </div>
+                        <ul class="sub-list"></ul>
+                    </div>
+                `;
+
+                const subList = coreItem.querySelector('.sub-list');
+                
+                core.子類.forEach((sub, subIndex) => {
+                    const subItem = document.createElement('li');
+                    subItem.className = 'sub-item';
+                    subItem.innerHTML = `
+                        <div class="sub-header">
+                            <div class="sub-badge">2</div>
+                            <div class="sub-info">
+                                <div class="sub-title">
+                                    <span class="sub-name">${sub.名稱}</span>
+                                    <span class="sub-level-badge">Level 2</span>
+                                </div>
+                                <div class="sub-preview">${sub.說明}</div>
+                            </div>
+                            <span class="sub-arrow">›</span>
+                        </div>
+                        <div class="sub-content">
+                            <div class="sub-description">
+                                <div class="desc-label">子類情感說明</div>
+                                <div class="desc-text">${sub.說明}</div>
+                                <div class="desc-context">${sub.情境}</div>
+                            </div>
+                            <div class="detail-list"></div>
+                        </div>
+                    `;
+
+                    const detailList = subItem.querySelector('.detail-list');
+                    
+                    sub.具體感受.forEach((detail, detailIndex) => {
+                        const detailItem = document.createElement('div');
+                        detailItem.className = 'detail-item';
+                        detailItem.innerHTML = `
+                            <div class="detail-badge">3</div>
+                            <div class="detail-content">
+                                <div class="detail-title">
+                                    <span class="detail-name">${detail.名稱}</span>
+                                    <span class="detail-level-badge">Level 3</span>
+                                </div>
+                                <div class="detail-desc">${detail.說明}</div>
+                                <div class="detail-context">${detail.情境}</div>
+                            </div>
+                        `;
+                        detailItem.onclick = () => {
+                            // 移除之前的選擇
+                            if (currentSelection) {
+                                currentSelection.classList.remove('selected');
+                            }
+                            
+                            // 設置新選擇
+                            detailItem.classList.add('selected');
+                            currentSelection = detailItem;
+                            
+                            // 更新顯示
+                            selectedEmotion.textContent = detail.名稱;
+                            selectedEmotion.className = 'selected-value';
+                            
+                            selectedPath.innerHTML = `
+                                <div class="path-item level-1">${core.核心情感}</div>
+                                <div class="path-arrow">›</div>
+                                <div class="path-item level-2">${sub.名稱}</div>
+                                <div class="path-arrow">›</div>
+                                <div class="path-item level-3">${detail.名稱}</div>
+                            `;
+                        };
+                        detailList.appendChild(detailItem);
+                    });
+
+                    subItem.querySelector('.sub-header').onclick = (e) => {
+                        e.stopPropagation();
+                        subItem.classList.toggle('active');
+                    };
+
+                    subList.appendChild(subItem);
+                });
+
+                coreItem.querySelector('.emotion-header').onclick = () => {
+                    coreItem.classList.toggle('active');
+                };
+
+                emotionList.appendChild(coreItem);
+            });
+        }
+
+        renderEmotions();
+    </script>
+</body>
+</html>
